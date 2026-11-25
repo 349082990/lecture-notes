@@ -359,8 +359,14 @@ function Pages(opts) {
           apply(tr, v, _old, state) {
             const m = tr.getMeta(pagesKey)
             if (m) return { breaks: m, deco: buildPageDeco(state.doc, m) }
-            if (tr.docChanged) return { breaks: v.breaks, deco: v.deco.map(tr.mapping, tr.doc) }
-            return v
+            if (!tr.docChanged) return v
+            // `breaks` always lists exactly the spacers on screen. An edit can delete the block a
+            // spacer sat on (e.g. Backspace joining it to the line above); the old list still held
+            // it, so the next measurement looked "unchanged" and the spacer was never put back,
+            // leaving text in the bottom margin of the page before.
+            const deco = v.deco.map(tr.mapping, tr.doc)
+            const breaks = deco.find().map(d => ({ kind: d.spec.kind, pos: d.from, h: d.spec.pb })).sort((a, b) => a.pos - b.pos)
+            return { breaks, deco }
           },
         },
         props: { decorations: s => pagesKey.getState(s).deco },
@@ -391,13 +397,13 @@ function buildPageDeco(doc, breaks) {
     if (b.kind === 'node') {
       const node = doc.nodeAt(b.pos)
       if (!node) continue
-      decos.push(Decoration.node(b.pos, b.pos + node.nodeSize, { class: 'pb-push', style: `--pb:${b.h}px` }, { pb: b.h }))
+      decos.push(Decoration.node(b.pos, b.pos + node.nodeSize, { class: 'pb-push', style: `--pb:${b.h}px` }, { pb: b.h, kind: 'node' }))
     } else {
       const el = document.createElement(b.kind === 'widget' ? 'div' : 'span')
       el.className = 'pb-gap'
       el.style.height = b.h + 'px'
       el.contentEditable = 'false'
-      decos.push(Decoration.widget(b.pos, el, { side: -1, key: 'pb' + b.pos + ':' + b.h, pb: b.h, ignoreSelection: true }))
+      decos.push(Decoration.widget(b.pos, el, { side: -1, key: 'pb' + b.pos + ':' + b.h, pb: b.h, kind: b.kind, ignoreSelection: true }))
     }
   }
   return DecorationSet.create(doc, decos)
@@ -422,6 +428,12 @@ function lineStart(view, L) {
 function paginate(view, opts) {
   const { pageH, gap } = opts
   const ed = view.dom
+  // "Split into pages" off: one continuous page, no spacers
+  if (opts.enabled && !opts.enabled()) {
+    if (opts.onPages) opts.onPages(1)
+    if (pagesKey.getState(view.state).breaks.length) view.dispatch(view.state.tr.setMeta(pagesKey, []).setMeta('addToHistory', false))
+    return
+  }
   const cs = getComputedStyle(ed)
   const pad = parseFloat(cs.paddingTop) || 0
   const P = pageH + gap
@@ -606,7 +618,8 @@ function findAll(doc, q, matchCase) {
 }
 
 /* ---------------- editor ---------------- */
-// hooks: { onPaste(event, view) → bool, onDrop(event, view, moved) → bool, onPages(n), scroller() }
+// hooks: { onPaste(event, view) → bool, onDrop(event, view, moved) → bool, onPages(n), scroller(),
+//          pagesOn() → false for one continuous page }
 export function createEditor(element, hooks = {}) {
   const editor = new Editor({
     element,
@@ -632,7 +645,7 @@ export function createEditor(element, hooks = {}) {
       noKeys(Subscript), noKeys(Superscript),
       Table.configure({ resizable: false }), TableRow, TableHeader, TableCell,
       BlockAttrs, Ink, Image, Tab, PageBreak, FindHighlights,
-      Pages({ pageH: hooks.pageH || 1056, gap: hooks.gap || 16, onPages: hooks.onPages, scroller: hooks.scroller }),
+      Pages({ pageH: hooks.pageH || 1056, gap: hooks.gap || 16, onPages: hooks.onPages, scroller: hooks.scroller, enabled: hooks.pagesOn }),
     ],
     editorProps: {
       attributes: { class: 'doc', spellcheck: 'true' },

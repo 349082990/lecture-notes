@@ -47,6 +47,7 @@ const DEFAULTS = {
   docsFolder: path.join(app.getPath('documents'), 'Interview Notes'),
   immersiveMargins: 'narrow',            // none | narrow | normal | wide
   editorMargins: 'normal',               // narrow | normal | wide
+  pageSplit: true,                       // editor shows separate pages (off: one continuous page)
   overlayOpacity: 1,                     // whole overlay (text + background)
   backgroundOpacity: 0.94,               // background only
   linesPerView: 25,                      // 1–25 (25 = default)
@@ -866,6 +867,7 @@ const WELCOME = `<h1>Welcome to Interview Notes</h1>
 <ul><li>Pick the theme (follow Windows, light or dark), how dark mode looks, and the page color in dark mode.</li>
 <li>Set up the overlay: lines shown, how far one scroll moves, heading size, text size, margins, opacity and always on top.</li>
 <li>Choose the editor's page margins, default font, size and line spacing.</li>
+<li>Turn <b>Split into pages</b> off to write on one continuous page instead of separate pages. Printing and PDF export still use pages.</li>
 <li>Change any keyboard shortcut: click it and press the new keys. You can also reset them all.</li>
 <li>Choose where your documents are kept.</li></ul>
 <h2>Updates</h2>

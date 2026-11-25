@@ -12,14 +12,18 @@
   const PAGE_H = 1056,
     PAGE_GAP = 16;
   const pagesEl = $("#pages");
+  // Settings > "Split into pages" (S.pageSplit). Off: one continuous page that grows with the text
+  // (body.pageless stretches the single page card); printing still uses pages.
+  let pagesOn = true;
   const editor = LNEditor.createEditor($("#page"), {
     pageH: PAGE_H,
     gap: PAGE_GAP,
     scroller: () => canvas,
+    pagesOn: () => pagesOn,
     onPages: (n) => {
       while (pagesEl.children.length < n) pagesEl.appendChild(document.createElement("div"));
       while (pagesEl.children.length > n) pagesEl.lastChild.remove();
-      ed.style.minHeight = n * PAGE_H + (n - 1) * PAGE_GAP + "px";
+      ed.style.minHeight = pagesOn ? n * PAGE_H + (n - 1) * PAGE_GAP + "px" : "";
       updatePageCount();
     },
     onPaste: (e, view) => handlePaste(e, view),
@@ -132,7 +136,7 @@
   // `changed`: the settings that just changed (none = all of them, at start-up). Everything here is
   // cheap except re-measuring the pages and refreshing the open Settings dialog, which only happen
   // when something they depend on changed — so dragging a slider applies instantly.
-  const LAYOUT_KEYS = ["editorMargins", "defaultFont", "defaultFontSize", "defaultLineSpacing"];
+  const LAYOUT_KEYS = ["editorMargins", "defaultFont", "defaultFontSize", "defaultLineSpacing", "pageSplit"];
   function applySettings(changed) {
     const has = (keys) => !changed || keys.some((k) => changed.includes(k));
     const r = document.documentElement.style;
@@ -152,6 +156,8 @@
       S.editorPage === "gray" || S.editorPage === "black",
     );
     document.body.classList.toggle("dark-black", S.darkStyle !== "gray");
+    pagesOn = S.pageSplit !== false;
+    document.body.classList.toggle("pageless", !pagesOn);
     document.body.classList.toggle("sidebar-open", !!S.sidebarOpen);
     $("#imm-lines").textContent =
       S.linesPerView === 25 ? "25" : S.linesPerView + "L";
@@ -1496,6 +1502,7 @@
     return { h, top: max > 0 ? ((track - h) * canvas.scrollTop) / max : 0, track, max };
   }
   function showScrollbarPage() {
+    if (!pagesOn) return hideScrollbarPage();
     const c = canvas.getBoundingClientRect(),
       t = scrollbarThumb();
     let top = canvas.scrollTop,
