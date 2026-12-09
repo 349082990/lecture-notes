@@ -11,7 +11,7 @@
 <!-- ================= EDITOR MODE ================= -->
 <div id="app">
   <header id="titlebar">
-    <button class="icon-btn" id="btn-sidebar" data-key-cmd="docs" title="Documents (Ctrl+O)" data-icon="menu"></button>
+    <button class="icon-btn" id="btn-sidebar" data-key-cmd="docs" title="Show or hide the document list (Ctrl+O)" data-icon="menu"></button>
     <span class="doc-icon" data-icon="doc"></span>
     <div class="title-wrap">
       <input id="doc-title" spellcheck="false" value="Untitled document" title="Rename">
@@ -101,6 +101,8 @@
         <button class="icon-btn sm" id="sb-new-doc" data-key-cmd="new" title="New document (Ctrl+N)" data-icon="filePlus"></button>
         <button class="icon-btn sm" id="sb-new-folder" title="New folder" data-icon="folderPlus"></button>
         <button class="icon-btn sm" id="sb-open-folder" title="Show in File Explorer" data-icon="external"></button>
+        <button class="icon-btn sm" id="sb-fold" title="Collapse all folders" data-icon="foldAll"></button>
+        <button class="icon-btn sm" id="sb-hide" data-key-cmd="docs" title="Hide the document list (Ctrl+O)" data-icon="sidebarClose"></button>
       </div>
       <div class="sb-search"><span data-icon="search"></span><input id="sb-filter" placeholder="Search documents"></div>
       <div id="tree" class="tree"></div>

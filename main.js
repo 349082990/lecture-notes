@@ -828,7 +828,7 @@ const WELCOME = `<h1>Welcome to Interview Notes</h1>
 <h2>The basics</h2>
 <ul><li>Everything saves automatically as you type. You can also press <b>Ctrl + S</b> any time.</li>
 <li>Press <b>Ctrl + N</b> for a new document.</li>
-<li>Open the <b>☰</b> menu (top left) or press <b>Ctrl + O</b> to see all your documents and folders. Use the search box to find one, and right-click a document or folder to rename it, move it, delete it or show it in File Explorer.</li>
+<li>Open the <b>☰</b> menu (top left) or press <b>Ctrl + O</b> to see all your documents and folders. Use the search box to find one, and right-click a document or folder to rename it, move it, delete it or show it in File Explorer. Click a folder to open or close it. The buttons at the top of the list collapse every folder at once and hide the list.</li>
 <li>Click the document's name at the top to rename it.</li>
 <li>Your documents are plain files in the Interview Notes folder in Documents. You can pick a different folder in Settings.</li></ul>
 <h2>Writing</h2>
@@ -850,7 +850,7 @@ const WELCOME = `<h1>Welcome to Interview Notes</h1>
 <ul><li><b>Ctrl + Alt + I</b> switches between the editor and the overlay, from any app.</li>
 <li>Drag anywhere on the overlay to move it, and drag its edges to resize it.</li>
 <li>Scroll over the overlay to move through your notes. To move it without leaving the app you're in, hold <b>Alt</b> and scroll anywhere on screen, or press <b>Alt + Up</b> / <b>Alt + Down</b>.</li>
-<li><b>Ctrl + Alt + Up</b> / <b>Ctrl + Alt + Down</b> (or Ctrl + Alt + scroll) jumps to the previous or next heading.</li>
+<li><b>Ctrl + Alt + Up</b> / <b>Ctrl + Alt + Down</b> (or Ctrl + Alt + scroll) jumps to the previous or next heading. With no heading above, Ctrl + Alt + Up goes to the top. This works in the editor too.</li>
 <li><b>Ctrl + Alt + Home</b> / <b>Ctrl + Alt + End</b> goes to the start or the end.</li>
 <li><b>Ctrl + Alt + =</b> / <b>Ctrl + Alt + -</b> makes the text bigger or smaller. Ctrl + scroll over the overlay does the same.</li>
 <li><b>Ctrl + Alt + M</b> changes how many lines are shown (1, 2, your custom number, or up to 25).</li>

@@ -241,8 +241,10 @@
   // Previous / next heading: in the overlay it jumps there; in the editor it scrolls there.
   function jumpHeading(dir) {
     if (S.mode === "immersive") {
-      if (!Immersive.jumpHeading(dir))
-        toast(dir > 0 ? "No more headings below" : "No more headings above", 1200);
+      if (Immersive.jumpHeading(dir)) return;
+      // no heading above: go to the top instead
+      if (dir < 0 && Immersive.start > 0) return Immersive.home();
+      toast(dir > 0 ? "No more headings below" : "Already at the top", 1200);
       return;
     }
     // Measured from where you are in the document — the caret, or the top of the screen if the
@@ -265,8 +267,14 @@
     } catch {}
     const target =
       dir > 0 ? hs.find((h) => h.pos > ref) : [...hs].reverse().find((h) => h.pos < ref);
-    if (!target)
-      return toast(dir > 0 ? "No more headings below" : "No more headings above", 1200);
+    if (!target && dir < 0) {
+      // no heading above: go to the top of the document instead
+      if (canvas.scrollTop <= 0 && editor.state.selection.from <= 1) return toast("Already at the top", 1200);
+      editor.chain().setTextSelection(1).focus(null, { scrollIntoView: false }).run();
+      canvas.scrollTop = 0;
+      return;
+    }
+    if (!target) return toast("No more headings below", 1200);
     editor.chain().setTextSelection(target.pos + 1).focus(null, { scrollIntoView: false }).run();
     // the heading's text (its box may start higher, when a page gap is above it)
     canvas.scrollTop += view.coordsAtPos(target.pos + 1).top - c.top - 24;
@@ -588,6 +596,12 @@
       { type: "separator" },
       { id: "reveal", label: "Show in File Explorer" },
     );
+    if (allFolders(tree).length)
+      items.push(
+        { type: "separator" },
+        { id: "expandAll", label: "Open all folders" },
+        { id: "foldAll", label: "Collapse all folders", enabled: anyFolderOpen() },
+      );
     const id = await api.call("menu:popup", items);
     if (!id) return;
     if (id === "open") openDoc(rel);
@@ -615,6 +629,7 @@
     } else if (id.startsWith("move:")) moveItem(rel, id.slice(5));
     else if (id === "delete") deleteItem(rel, isFolder);
     else if (id === "reveal") api.call("docs:openFolder", folder);
+    else if (id === "expandAll" || id === "foldAll") setAllFolders(id === "expandAll");
   });
   // drag & drop to move docs/folders
   let dragRel = null;
@@ -673,6 +688,16 @@
     setTimeout(applyZoom, 200);
   }
   $("#btn-sidebar").onclick = () => toggleSidebar();
+  $("#sb-hide").onclick = () => toggleSidebar(false);
+  // Open or close every folder at once (each folder still opens and closes on its own when clicked).
+  function setAllFolders(open) {
+    const exp = {};
+    if (open) allFolders(tree).forEach((f) => (exp[f] = true));
+    ls.set("expanded", exp);
+    renderTree();
+  }
+  const anyFolderOpen = () => Object.values(ls.get("expanded", {})).some(Boolean);
+  $("#sb-fold").onclick = () => setAllFolders(false);
   $("#sb-new-doc").onclick = () => newDoc();
   $("#sb-new-folder").onclick = () => newFolder();
   $("#sb-open-folder").onclick = () =>
