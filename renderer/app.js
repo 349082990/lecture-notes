@@ -206,7 +206,7 @@
     return {
       lines: +S.linesPerView || 25,
       zoom: +S.immersiveZoom || 1,
-      step: +S.scrollLines || 3, // 0 = automatic (3); -1 = a whole view
+      step: +S.scrollLines || 0, // 0 = automatic (a whole view, or 3 in the 25-line view); -1 = a whole view
       flatHeadings: S.immersiveHeadings !== "original",
     };
   }

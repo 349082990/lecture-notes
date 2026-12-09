@@ -52,7 +52,7 @@ const DEFAULTS = {
   backgroundOpacity: 0.94,               // background only
   linesPerView: 25,                      // 1–25 (25 = default)
   customLines: 3,                        // the "Custom" choice for lines per view
-  scrollLines: 0,                        // lines per scroll step when 3+ shown: 0 = auto (3), -1 = a whole view
+  scrollLines: 0,                        // lines per scroll step when 3+ shown: 0 = auto (lines shown; 3 in the 25-line view), -1 = a whole view
   immersiveZoom: 1,                      // text scale in immersive mode
   editorPage: 'paper',                   // page colour in dark mode: paper (white) | gray | black
   alwaysOnTop: true,                     // immersive overlay only — the editor is a normal window

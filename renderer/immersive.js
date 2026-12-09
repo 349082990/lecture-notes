@@ -13,7 +13,7 @@ window.Immersive = (function () {
   let chunks = null;       // for 1/2-line modes: [{s, e}] line ranges; null = sliding window
   let start = 0;           // index of first visible line
   let pinned = false;      // after a heading jump: keep that heading on the first line, even at the end
-  let opts = { lines: 25, zoom: 1, step: 3, flatHeadings: true };
+  let opts = { lines: 25, zoom: 1, step: 0, flatHeadings: true };
   let heads = [];          // line index where each heading starts (for heading jumps)
   let lastHtml = '';
   let maxH = 900;          // max card height (screen work area)
@@ -272,9 +272,15 @@ window.Immersive = (function () {
       start = chunks[ci].s;
     } else {
       const r0 = range();
-      const view = r0 ? r0.e - r0.s + 1 : opts.lines;
-      // step -1 = move a whole view at a time
-      const step = big ? Math.max(1, opts.lines - 2) : opts.step === -1 ? view : Math.max(1, opts.step || 3);
+      // lines actually on screen (fewer than asked for when tall lines hit the screen's height)
+      const view = Math.max(1, r0 ? r0.e - r0.s + 1 : opts.lines);
+      // step -1 = a whole view. Automatic (0) also moves a whole view when you chose how many
+      // lines to show, so each scroll brings in only unread lines; the 25-line default view
+      // scrolls 3 at a time like a normal page. A fixed step never skips past the lines shown.
+      const step = big ? Math.max(1, opts.lines - 2)
+        : opts.step === -1 ? view
+        : opts.step > 0 ? Math.min(opts.step, view)
+        : opts.lines >= 25 ? Math.min(3, view) : view;
       start = Math.max(0, Math.min(lines.length - 1, start + dir * step));
       if (dir > 0) {
         const r = range();
