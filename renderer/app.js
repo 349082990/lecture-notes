@@ -456,11 +456,15 @@
       else await newDoc("");
     }
   }
+  // The most recently edited document, for when the last one opened is gone. Very large files
+  // are skipped: opening one by surprise at startup freezes the window while it lays out.
+  const AUTO_OPEN_MAX = 2 * 1024 * 1024;
   function firstDoc(items) {
     let best = null;
     const walk = (arr) =>
       arr.forEach((i) => {
         if (i.type === "doc") {
+          if (i.size > AUTO_OPEN_MAX) return;
           if (!best || i.mtime > best.mtime) best = i;
         } else walk(i.children);
       });

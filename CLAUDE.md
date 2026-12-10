@@ -75,6 +75,11 @@ The from-any-app shortcuts are the separate `*Shortcut` settings, registered by 
 
 ## Gotchas
 
+- The user's notes folder (`Documents\Lecture Notes`) also holds this source tree. `listTree` in main.js
+  skips any subfolder containing `package.json` or `.git`, so the app's own `renderer/index.html` and
+  `dist/**/LICENSES.chromium.html` (9 MB) never show up as notes. Before that fix, a deleted `lastDoc`
+  made startup auto-open the license file and freeze. `firstDoc` in app.js also skips files over 2 MB.
+
 - Running Electron from this shell: `ELECTRON_RUN_AS_NODE` is set, so use `env -u ELECTRON_RUN_AS_NODE npx electron .`
 - The installed app holds a single-instance lock (per profile folder). To test a dev copy alongside it, use
   `--user-data-dir=<temp>` with a `settings.json` there whose `docsFolder` points at a temp folder (so real

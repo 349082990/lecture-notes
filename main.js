@@ -802,18 +802,23 @@ async function previewOf(abs, mtimeMs) {
   previewCache.set(abs, { m: mtimeMs, p });
   return p;
 }
-async function listTree(dirAbs) {
+// A folder holding a code project (package.json or .git) isn't notes: its .html files are app pages,
+// build output or license files. Listing them let the app open (and autosave over) those files.
+const PROJECT_MARKERS = ['package.json', '.git'];
+async function listTree(dirAbs, top = true) {
   let entries = [];
   try { entries = await fsp.readdir(dirAbs, { withFileTypes: true }); } catch { return []; }
+  if (!top && entries.some(e => PROJECT_MARKERS.includes(e.name))) return null;
   const out = [];
   for (const e of entries) {
     if (e.name.startsWith('.') || e.name === 'node_modules') continue;
     const abs = path.join(dirAbs, e.name);
     if (e.isDirectory()) {
-      out.push({ type: 'folder', name: e.name, rel: relOf(abs), children: await listTree(abs) });
+      const children = await listTree(abs, false);
+      if (children) out.push({ type: 'folder', name: e.name, rel: relOf(abs), children });
     } else if (e.isFile() && e.name.toLowerCase().endsWith(DOC_EXT)) {
       const st = await fsp.stat(abs);
-      out.push({ type: 'doc', name: e.name.slice(0, -DOC_EXT.length), rel: relOf(abs), mtime: st.mtimeMs, preview: await previewOf(abs, st.mtimeMs) });
+      out.push({ type: 'doc', name: e.name.slice(0, -DOC_EXT.length), rel: relOf(abs), mtime: st.mtimeMs, size: st.size, preview: await previewOf(abs, st.mtimeMs) });
     }
   }
   out.sort((a, b) => a.type !== b.type ? (a.type === 'folder' ? -1 : 1) : a.type === 'doc' ? b.mtime - a.mtime : a.name.localeCompare(b.name));
